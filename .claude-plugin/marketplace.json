@@ -19,6 +19,13 @@
       "defaultEnabled": true
     },
     {
+      "name": "dotnet",
+      "source": "dotnet",
+      "description": "Conventions for .NET projects: net11.0 as the one target framework, CSharpier as the formatter, tests named Method_Scenario_Result, NuGet packages with their symbols and sources embedded. Enable in repositories on that standard.",
+      "category": "language",
+      "defaultEnabled": false
+    },
+    {
       "name": "angular",
       "source": "angular",
       "description": "Angular conventions layered on Angular's defaults: separate component files, smart/presentational components, component-tree DI, no data- attributes.",

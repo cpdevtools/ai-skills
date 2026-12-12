@@ -1,0 +1,5 @@
+{
+  "name": "dotnet",
+  "description": "Conventions for .NET projects: one target framework, CSharpier, test names, packages with their sources inside.",
+  "author": { "name": "cpdevtools" }
+}
