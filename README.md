@@ -9,7 +9,7 @@ Angular and backend projects.
 | --- | --- | --- | --- |
 | 1. Facts | What a language, framework or library version does | a plugin here, or upstream (e.g. Google's `angular-developer`) | that technology is in the repo |
 | 2. Universal conventions | How we want a platform or tool used | `typescript`, `angular`, `git` | always, for that platform |
-| 3. Library conventions | Rules for a library only some projects use | `angular-signal-store`, `angular-material`, `domain-packages`, `cpdevtools-gitflow`, `cpdevtools-devutil`, `cpdevtools-schematics` | enabled per project |
+| 3. Library conventions | Rules for a library only some projects use | `angular-signal-store`, `angular-material`, `domain-packages`, `cpdevtools-gitflow`, `cpdevtools-devutil`, `cpdevtools-schematics`, `cp-theming` | enabled per project |
 | 4. Project | One repo's own rules, places and commands | that repo's `.claude/skills/` | sessions in or adding that repo |
 
 Each layer only adds to or overrides the one below it. Library plugins declare the plugins they
@@ -29,6 +29,7 @@ build on in `dependencies`, so enabling `angular-signal-store` also enables `ang
 | `cpdevtools-gitflow` | `cpdevtools-gitflow:release`, `cpdevtools-gitflow:workspace` | per project |
 | `cpdevtools-devutil` | `cpdevtools-devutil:run`, `cpdevtools-devutil:dep-versions`, `cpdevtools-devutil:dev-link` | per project, and with `cpdevtools-gitflow` |
 | `cpdevtools-schematics` | `cpdevtools-schematics:angular`, `cpdevtools-schematics:dotnet`, `cpdevtools-schematics:repo-setup`, `cpdevtools-schematics:kit` | per project |
+| `cp-theming` | `cp-theming:theme`, `cp-theming:styling`, `cp-theming:angular` | per project |
 
 ## Hooks
 
@@ -57,6 +58,7 @@ node --test "plugins/git/hooks/*.test.mjs"
   | `cpdevtools-gitflow` | `packages/git-flow-skills` | [cpdevtools/git-flow](https://github.com/cpdevtools/git-flow) |
   | `cpdevtools-devutil` | `packages/ts-dev-utilities-skills` | [cpdevtools/ts-dev-utilities](https://github.com/cpdevtools/ts-dev-utilities) |
   | `cpdevtools-schematics` | `packages/domain-schematics-skills` | [cpdevtools/domain-schematics](https://github.com/cpdevtools/domain-schematics) |
+  | `cp-theming` | `packages/theme-skills` | [cpangular/cp-theming](https://github.com/cpangular/cp-theming) |
 
   A dependency between two of them works across repositories: `cpdevtools-schematics` builds on
   `cpdevtools-gitflow`, which builds on `cpdevtools-devutil`, so enabling the first also installs
