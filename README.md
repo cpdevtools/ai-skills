@@ -8,7 +8,7 @@ Angular and backend projects.
 | Layer | What it holds | Where it lives | On when |
 | --- | --- | --- | --- |
 | 1. Facts | What a language, framework or library version does | a plugin here, or upstream (e.g. Google's `angular-developer`) | that technology is in the repo |
-| 2. Universal conventions | How we want a platform used | `typescript`, `angular` | always, for that platform |
+| 2. Universal conventions | How we want a platform or tool used | `typescript`, `angular`, `git` | always, for that platform |
 | 3. Library conventions | Rules for a library only some projects use | `angular-signal-store`, `angular-material`, `domain-packages`, `cpdevtools-gitflow` | enabled per project |
 | 4. Project | One repo's own rules, places and commands | that repo's `.claude/skills/` | sessions in or adding that repo |
 
@@ -21,11 +21,28 @@ build on in `dependencies`, so enabling `angular-signal-store` also enables `ang
 | Plugin | Skill | Default |
 | --- | --- | --- |
 | `typescript` | `typescript:conventions` | on |
+| `git` | `git:conventions`, and a hook (below) | on |
 | `angular` | `angular:conventions` | per project |
 | `angular-signal-store` | `angular-signal-store:conventions` | per project |
 | `angular-material` | `angular-material:conventions` | per project |
 | `domain-packages` | `domain-packages:conventions` | per project |
 | `cpdevtools-gitflow` | `cpdevtools-gitflow:release`, `cpdevtools-gitflow:workspace` | per project |
+
+## Hooks
+
+A skill only applies once it is loaded. A rule that does damage quietly when it is missed is also a
+hook, which checks the command itself. The `git` plugin has the only one: before a Bash command
+runs it stops
+
+- a commit whose author or email is set on the command (`--author`, `-c user.email=…`,
+  `GIT_AUTHOR_*`), and puts a `git config user.email …` to the user;
+- a new branch started from another remote branch without `--no-track`.
+
+It needs `node` on the path, and does nothing when it cannot run. Its tests:
+
+```bash
+node --test "plugins/git/hooks/*.test.mjs"
+```
 
 ## Where a skill lives
 

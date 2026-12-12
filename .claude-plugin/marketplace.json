@@ -12,6 +12,13 @@
       "defaultEnabled": true
     },
     {
+      "name": "git",
+      "source": "git",
+      "description": "Rules for working with git in any repository: commit as the configured identity, branch from a remote branch with --no-track, push only on a go, keep unrelated edits out of a commit. A hook stops the first two.",
+      "category": "workflow",
+      "defaultEnabled": true
+    },
+    {
       "name": "angular",
       "source": "angular",
       "description": "Angular conventions layered on Angular's defaults: separate component files, smart/presentational components, component-tree DI, no data- attributes.",

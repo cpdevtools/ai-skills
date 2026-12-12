@@ -1,0 +1,5 @@
+{
+  "name": "git",
+  "description": "Rules for working with git in any repository, two of them enforced by a hook.",
+  "author": { "name": "cpdevtools" }
+}
