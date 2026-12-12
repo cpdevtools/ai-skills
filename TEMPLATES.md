@@ -24,11 +24,19 @@ General rules for both:
 ```text
 plugins/<plugin>/
 ├── .claude-plugin/plugin.json      name, description, dependencies
+├── hooks/                          only when a rule must be checked, not just read
+│   ├── hooks.json
+│   └── <check>.mjs, <check>.test.mjs
 └── skills/
     └── <skill>/
         ├── SKILL.md
         └── references/<topic>.md
 ```
+
+A hook is for a rule whose miss does damage nobody sees at the time. It is plain JavaScript
+(`.mjs`, run with `node`, no build step), its logic is in a module with tests beside it, it says
+in its reason what to run instead, and it ends silently when anything goes wrong so that a fault in
+it never blocks a tool. The skill states the same rule and why.
 
 Add the plugin to `.claude-plugin/marketplace.json` with `"defaultEnabled": false` unless it
 applies to every project of its platform. Skills appear as `<plugin>:<skill>`, so a conventions
