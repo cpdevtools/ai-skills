@@ -8,7 +8,7 @@ Angular and backend projects.
 | Layer | What it holds | Where it lives | On when |
 | --- | --- | --- | --- |
 | 1. Facts | What a language, framework or library version does | a plugin here, or upstream (e.g. Google's `angular-developer`) | that technology is in the repo |
-| 2. Universal conventions | How we want a platform or tool used | `typescript`, `angular`, `git` | always, for that platform |
+| 2. Universal conventions | How we want a platform or tool used | `typescript`, `angular`, `dotnet`, `git` | always, for that platform |
 | 3. Library conventions | Rules for a library only some projects use | `angular-signal-store`, `angular-material`, `domain-packages`, `cpdevtools-gitflow`, `cpdevtools-devutil`, `cpdevtools-schematics`, `cp-theming` | enabled per project |
 | 4. Project | One repo's own rules, places and commands | that repo's `.claude/skills/` | sessions in or adding that repo |
 
@@ -16,12 +16,18 @@ Each layer only adds to or overrides the one below it. Library plugins declare t
 build on in `dependencies`, so enabling `angular-signal-store` also enables `angular` and
 `typescript`.
 
+Where two library plugins cover the same ground, the more specific one says so and wins:
+`cp-theming` takes the theme and the tokens from `angular-material` in an app themed by it, and
+`cpdevtools-schematics` creates and moves what `domain-packages` describes. Each convention skill
+lists the plugins that go with it under "Conditional skills".
+
 ## Plugins
 
 | Plugin | Skill | Default |
 | --- | --- | --- |
 | `typescript` | `typescript:conventions` | on |
 | `git` | `git:conventions`, and a hook (below) | on |
+| `dotnet` | `dotnet:conventions` | per project |
 | `angular` | `angular:conventions` | per project |
 | `angular-signal-store` | `angular-signal-store:conventions` | per project |
 | `angular-material` | `angular-material:conventions` | per project |
@@ -63,8 +69,8 @@ node --test "plugins/git/hooks/*.test.mjs"
   A dependency between two of them works across repositories: `cpdevtools-schematics` builds on
   `cpdevtools-gitflow`, which builds on `cpdevtools-devutil`, so enabling the first also installs
   the other two.
-- **Conventions for someone else's technology** (TypeScript, Angular, NgRx, Material) live here,
-  under `plugins/`.
+- **Conventions for someone else's technology** (TypeScript, .NET, Angular, NgRx, Material) live
+  here, under `plugins/`.
 
 A skill written by hand beside the tool it describes goes out of date as the tool changes; one that
 ships with the tool and points at its documentation does not.

@@ -8,7 +8,7 @@ description: The user's conventions for Angular apps and libraries, layered on A
 Layered on: Angular's defaults, from Google's `angular-developer` skill, the `angular-cli` MCP
 server (`get_best_practices`) and the repo's CLAUDE.md, and on `typescript:conventions`. Follow
 them except where a rule below replaces them. Library rules: `angular-signal-store:conventions`,
-`angular-material:conventions`. A project's own rules live in its project skill.
+`angular-material:conventions`, `cp-theming`. A project's own rules live in its project skill.
 
 ## 0. Applies when
 
@@ -80,6 +80,8 @@ Before writing an Angular feature, say:
 | `@ngrx/signals` | `angular-signal-store:conventions` |
 | `@angular/material` | `angular-material:conventions` |
 | `sheriff.config.ts`, or domain packages | `domain-packages:conventions` |
+| `domainPackages` in the root `package.json`, or `@cpdevtools/angular-schematics` | `cpdevtools-schematics:angular` |
+| `@cpangular/cp-theming-core` | `cp-theming:theme`, `cp-theming:styling`, `cp-theming:angular` |
 
 If the dependency is there but the skill isn't loaded, say so and suggest enabling the plugin.
 

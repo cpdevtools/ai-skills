@@ -85,7 +85,14 @@ loaded, say so and suggest enabling the plugin rather than guessing its rules.
 | `@ngrx/signals` | `angular-signal-store:conventions` |
 | `@angular/material` | `angular-material:conventions` |
 | `sheriff.config.ts`, or `packages/<domain>/<layer>` folders | `domain-packages:conventions` |
-| `.publish/versions.yml` | `cpdevtools-gitflow:release` |
+| `domainPackages` in the root `package.json`, or `@cpdevtools/angular-schematics` | `cpdevtools-schematics:angular` |
+| `@cpangular/cp-theming-core` | `cp-theming:theme`, `cp-theming:styling` |
+| `.publish/versions.yml` | `cpdevtools-gitflow:release`, `cpdevtools-gitflow:workspace` |
+| `@cpdevtools/ts-dev-utilities-cli`, or a root script that calls `devutil` | `cpdevtools-devutil:run` |
+| `.publish/deps.yml` | `cpdevtools-devutil:dep-versions` |
+| `.publish/dev-local.yml` | `cpdevtools-devutil:dev-link` |
+| a `collection.json` built on `@cpdevtools/schematics-kit` | `cpdevtools-schematics:kit` |
+| a `.csproj` | `dotnet:conventions` |
 
 ## Check it
 
