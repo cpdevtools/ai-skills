@@ -25,7 +25,19 @@ build on in `dependencies`, so enabling `angular-signal-store` also enables `ang
 | `angular-signal-store` | `angular-signal-store:conventions` | per project |
 | `angular-material` | `angular-material:conventions` | per project |
 | `domain-packages` | `domain-packages:conventions` | per project |
-| `cpdevtools-gitflow` | `cpdevtools-gitflow:release` | per project |
+| `cpdevtools-gitflow` | `cpdevtools-gitflow:release`, `cpdevtools-gitflow:workspace` | per project |
+
+## Where a skill lives
+
+- **A tool or library we publish** has its skills in its own repository, as a project released with
+  the tool, and its skill is an index over the tool's own documentation. This marketplace only
+  lists it. `cpdevtools-gitflow` is the first: it is `packages/git-flow-skills` in
+  [cpdevtools/git-flow](https://github.com/cpdevtools/git-flow), installed from `release/main`.
+- **Conventions for someone else's technology** (TypeScript, Angular, NgRx, Material) live here,
+  under `plugins/`.
+
+A skill written by hand beside the tool it describes goes out of date as the tool changes; one that
+ships with the tool and points at its documentation does not.
 
 ## Use it
 
