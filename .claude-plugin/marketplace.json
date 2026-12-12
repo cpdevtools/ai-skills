@@ -81,6 +81,18 @@
       "description": "The cpdevtools schematics, from their own READMEs: generating and moving code in Angular domain packages and domain-structured .NET services, putting a repository on git-flow, and writing collections on the schematics kit. Lives in the domain-schematics repository and is released with it.",
       "category": "architecture",
       "defaultEnabled": false
+    },
+    {
+      "name": "cp-theming",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cpangular/cp-theming.git",
+        "path": "packages/theme-skills",
+        "ref": "release/main"
+      },
+      "description": "cp-theming, the CSS-variable theming system, from its own docs: defining a theme in Sass, styling with its palettes, attributes and tokens, the Angular wrapper and the Angular Material adapter. Lives in the cp-theming repository and is released with it. Enable in projects that use @cpangular/cp-theming-core.",
+      "category": "library",
+      "defaultEnabled": false
     }
   ]
 }
