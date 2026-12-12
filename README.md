@@ -17,7 +17,8 @@ build on in `dependencies`, so enabling `angular-signal-store` also enables `ang
 `typescript`.
 
 Where two library plugins cover the same ground, the more specific one says so and wins:
-`cp-theming` takes the theme and the tokens from `angular-material` in an app themed by it, and
+`cp-theming` takes the theme and a custom component's tokens from `angular-material` in an app
+themed by it, and
 `cpdevtools-schematics` creates and moves what `domain-packages` describes. Each convention skill
 lists the plugins that go with it under "Conditional skills".
 
