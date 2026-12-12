@@ -9,7 +9,7 @@ Angular and backend projects.
 | --- | --- | --- | --- |
 | 1. Facts | What a language, framework or library version does | a plugin here, or upstream (e.g. Google's `angular-developer`) | that technology is in the repo |
 | 2. Universal conventions | How we want a platform or tool used | `typescript`, `angular`, `git` | always, for that platform |
-| 3. Library conventions | Rules for a library only some projects use | `angular-signal-store`, `angular-material`, `domain-packages`, `cpdevtools-gitflow` | enabled per project |
+| 3. Library conventions | Rules for a library only some projects use | `angular-signal-store`, `angular-material`, `domain-packages`, `cpdevtools-gitflow`, `cpdevtools-devutil` | enabled per project |
 | 4. Project | One repo's own rules, places and commands | that repo's `.claude/skills/` | sessions in or adding that repo |
 
 Each layer only adds to or overrides the one below it. Library plugins declare the plugins they
@@ -27,6 +27,7 @@ build on in `dependencies`, so enabling `angular-signal-store` also enables `ang
 | `angular-material` | `angular-material:conventions` | per project |
 | `domain-packages` | `domain-packages:conventions` | per project |
 | `cpdevtools-gitflow` | `cpdevtools-gitflow:release`, `cpdevtools-gitflow:workspace` | per project |
+| `cpdevtools-devutil` | `cpdevtools-devutil:run`, `cpdevtools-devutil:dep-versions`, `cpdevtools-devutil:dev-link` | per project, and with `cpdevtools-gitflow` |
 
 ## Hooks
 
@@ -48,8 +49,15 @@ node --test "plugins/git/hooks/*.test.mjs"
 
 - **A tool or library we publish** has its skills in its own repository, as a project released with
   the tool, and its skill is an index over the tool's own documentation. This marketplace only
-  lists it. `cpdevtools-gitflow` is the first: it is `packages/git-flow-skills` in
-  [cpdevtools/git-flow](https://github.com/cpdevtools/git-flow), installed from `release/main`.
+  lists it, as a folder of that repository on `release/main`:
+
+  | Plugin | Project | Repository |
+  | --- | --- | --- |
+  | `cpdevtools-gitflow` | `packages/git-flow-skills` | [cpdevtools/git-flow](https://github.com/cpdevtools/git-flow) |
+  | `cpdevtools-devutil` | `packages/ts-dev-utilities-skills` | [cpdevtools/ts-dev-utilities](https://github.com/cpdevtools/ts-dev-utilities) |
+
+  A dependency between two of them works across repositories: `cpdevtools-gitflow` builds on
+  `cpdevtools-devutil`, so enabling the first also installs the second.
 - **Conventions for someone else's technology** (TypeScript, Angular, NgRx, Material) live here,
   under `plugins/`.
 
