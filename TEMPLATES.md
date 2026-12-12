@@ -23,7 +23,7 @@ General rules for both:
 
 ```text
 plugins/<plugin>/
-├── .claude-plugin/plugin.json      name, description, dependencies
+├── .claude-plugin/plugin.json      name, description, dependencies; no version
 ├── hooks/                          only when a rule must be checked, not just read
 │   ├── hooks.json
 │   └── <check>.mjs, <check>.test.mjs
@@ -37,6 +37,9 @@ A hook is for a rule whose miss does damage nobody sees at the time. It is plain
 (`.mjs`, run with `node`, no build step), its logic is in a module with tests beside it, it says
 in its reason what to run instead, and it ends silently when anything goes wrong so that a fault in
 it never blocks a tool. The skill states the same rule and why.
+
+`plugin.json` has no `version`. With one, an installed copy stays as it is until the number
+changes; without one, every commit to this repository is an update.
 
 Add the plugin to `.claude-plugin/marketplace.json` with `"defaultEnabled": false` unless it
 applies to every project of its platform. Skills appear as `<plugin>:<skill>`, so a conventions
