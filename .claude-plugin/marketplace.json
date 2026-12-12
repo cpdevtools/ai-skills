@@ -41,8 +41,13 @@
     },
     {
       "name": "cpdevtools-gitflow",
-      "source": "cpdevtools-gitflow",
-      "description": "Commits, branches, versions and releases in workspaces built on the cpdevtools git-flow template.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cpdevtools/git-flow.git",
+        "path": "packages/git-flow-skills",
+        "ref": "release/main"
+      },
+      "description": "Releases, versions and deploys with cpdevtools git-flow, from its own wiki pages; plus a git-flow workspace's root scripts and .publish files. Lives in the git-flow repository and is released with it.",
       "category": "workflow",
       "defaultEnabled": false
     }
