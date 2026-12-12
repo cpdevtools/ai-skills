@@ -57,6 +57,18 @@
       "description": "Releases, versions and deploys with cpdevtools git-flow, from its own wiki pages; plus a git-flow workspace's root scripts and .publish files. Lives in the git-flow repository and is released with it.",
       "category": "workflow",
       "defaultEnabled": false
+    },
+    {
+      "name": "cpdevtools-devutil",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cpdevtools/ts-dev-utilities.git",
+        "path": "packages/ts-dev-utilities-skills",
+        "ref": "release/main"
+      },
+      "description": "devutil from ts-dev-utilities, from its own wiki pages: running scripts across a pnpm workspace, pinning dependency versions with .publish/deps.yml, and linking local checkouts with .publish/dev-local.yml. Lives in the ts-dev-utilities repository and is released with it.",
+      "category": "workflow",
+      "defaultEnabled": false
     }
   ]
 }
