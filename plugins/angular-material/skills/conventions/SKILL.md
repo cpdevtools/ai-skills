@@ -13,11 +13,15 @@ Layered on `angular:conventions` and Material's own documentation
 `@angular/material` is in a `package.json`.
 
 **An app themed by cp-theming is the exception** (`@cpangular/cp-theming-core` in a
-`package.json`). There the theme and the tokens are cp-theming's, and `cp-theming:angular` and
-`cp-theming:styling` take the place of the "A custom look" and "Colours and sizes" rows below: the
-look is the cp-theming theme, its adapter is the only thing that writes `--mat-sys-*`, and the
-app's own styles read cp-theming's variables. The "Components" and "App classes" rows hold as
-written.
+`package.json`). There the look is the cp-theming theme, which its adapter maps onto Material's
+tokens, and `cp-theming:angular` and `cp-theming:styling` take the place of the "A custom look" and
+"Colours and sizes" rows below:
+
+- a **custom component** reads cp-theming's tokens. They are preferred over `--mat-sys-*`;
+- a **change to a Material or Angular Material component** uses Material's own tokens: the
+  component's `--mat-…` token or `mat.<component>-overrides()`.
+
+The "Components" and "App classes" rows hold as written.
 
 ## Overrides
 
@@ -42,8 +46,8 @@ written.
 - Converting components from `--mat-sys-*` to the app's own tokens, or Material components to
   custom classes, while restyling. The user was furious when this happened. (cp-theming's
   variables in a cp-theming app are not "the app's own tokens": they are the theme.)
-- In a cp-theming app, adding `mat.theme()` or a Material palette beside the adapter, or writing
-  new styles with `--mat-sys-*`.
+- In a cp-theming app, adding `mat.theme()` or a Material palette beside the adapter, or styling a
+  custom component with `--mat-sys-*` where cp-theming has the token.
 - Loading a theme mapping as plain CSS instead of `mat.theme` / overrides mixins.
 - Re-implementing a Material component because its default look differs from the design: theme it.
 
@@ -51,7 +55,7 @@ written.
 
 | If the repo has | Also use |
 | --- | --- |
-| `@cpangular/cp-theming-core` | `cp-theming:angular` and `cp-theming:styling`, which win over this skill on the theme and the tokens |
+| `@cpangular/cp-theming-core` | `cp-theming:angular` and `cp-theming:styling`, which win over this skill on the theme and on the tokens a custom component reads |
 
 If the dependency is there but the skill isn't loaded, say so and suggest enabling the plugin.
 
