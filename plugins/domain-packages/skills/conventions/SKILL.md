@@ -1,17 +1,19 @@
 ---
 name: conventions
-description: The user's architecture for pnpm workspaces split into domain packages, each with layers provide, feature, ui, data, model and testing, plus layer-free simple libraries, with the boundaries enforced by Sheriff (sheriff.config.ts). Use before creating, moving or importing between packages, adding a domain, layer, entry point, worker or simple library, naming a package or folder, or when Sheriff or the boundaries check reports a violation. Covers what each layer may hold and import, shared domains and the `uses` map, feature sub-modules for lazy loading, the testing entry point, tsconfig paths, and the names the user rejected.
+description: The user's architecture for pnpm workspaces split into domain packages, each with layers provide, feature, ui, data, model and testing, plus layer-free simple libraries, with the boundaries enforced by Sheriff (sheriff.config.ts). Use before creating, moving or importing between packages, adding a domain, layer, entry point, worker or simple library, naming a package or folder, or when Sheriff or the boundaries check reports a violation. Covers what each layer may hold and import, which domains a domain may use (its package.json dependencies) and shared domains, feature sub-modules for lazy loading, the testing entry point, and the names the user rejected.
 ---
 
 # Domain packages
 
 Layered on `typescript:conventions` (folders by feature) and, for Angular, `angular:conventions`.
-Sheriff: <https://sheriff.softarc.io>.
+This is the architecture and its names. Creating and moving the packages, layers and files is done
+with the generators: `cpdevtools-schematics:angular`. Sheriff: <https://sheriff.softarc.io>.
 
 ## 0. Applies when
 
-The workspace has a `sheriff.config.ts`, or `packages/<domain>/<layer>/` folders. Don't introduce
-the structure into a workspace that doesn't use it unless asked.
+The workspace has a `sheriff.config.ts`, a `domainPackages` block in the root `package.json`, or
+`packages/<domain>/<layer>/` folders. Don't introduce the structure into a workspace that doesn't
+use it unless asked.
 
 ## Shape
 
@@ -32,19 +34,25 @@ the structure into a workspace that doesn't use it unless asked.
 | `ui` | presentational components only (and presentation context, e.g. a team perspective) | ui, model, libs |
 | `data` | services, stores, data access | data, model, libs |
 | `model` | types, tokens, pure domain functions | model, libs |
-| `testing` | test doubles; imported **only from `*.spec.ts`** | |
+| `testing` | test doubles; imported **only from `*.spec.ts`** | testing, data, model, libs |
 
 There is **no `util` layer**: a domain helper goes to the layer matching its role; a helper with no
 domain goes to a simple library.
 
 ## Domains
 
-- A domain uses itself, simple libraries, the **shared** domains, and the domains its `uses` entry
-  lists, one way only. A shared domain uses another only through `uses`.
+- A domain uses itself, simple libraries, and the domains its own `package.json` lists as
+  dependencies, one way only: no cycles. That dependency is the declaration; there is no table for
+  it. Add one with `ng g uses <domain> <other>`, which checks the rules first.
+- A **shared** domain is one any domain may depend on, still declared in that domain's
+  `package.json`. It depends on shared domains only, never on a business domain. When a lower
+  domain needs something from a higher one, the lower declares a slot and the higher fills it.
+- A domain has only the layers it needs. Add a layer when code for it arrives.
 - Smart components loaded on their own (a routed page, a slot's component) are **feature
   sub-modules**: `feature/<name>/index.ts`, registered with Sheriff, so a lazy page doesn't pull the
   rest of the layer into the initial bundle.
-- How the config expresses all this: [references/sheriff-config.md](references/sheriff-config.md).
+- How `sheriff.config.ts` expresses all this, and Sheriff's limits:
+  [references/sheriff-config.md](references/sheriff-config.md).
 
 ## Names
 
@@ -63,11 +71,23 @@ domain goes to a simple library.
   `sheriff verify` doesn't see it.
 - A package's spec config that maps only its direct domain dependencies: it must map their domain
   dependencies too (the whole closure).
+- Looking for a `uses` table in `sheriff.config.ts`, or adding one. The `package.json` dependency
+  is the declaration.
+- Creating a package, a layer folder, a barrel line or a Sheriff entry by hand where the generators
+  are installed.
 
 ## Plan before code
 
 Name the domain and layer of every new file, any new entry point or feature sub-module, and any
-change to `uses`.
+new dependency of one domain on another.
+
+## Conditional skills
+
+| If the repo has | Also use |
+| --- | --- |
+| `domainPackages` in the root `package.json`, or `@cpdevtools/angular-schematics` | `cpdevtools-schematics:angular` |
+
+If the marker is there but the skill isn't loaded, say so and suggest enabling the plugin.
 
 ## Check it
 

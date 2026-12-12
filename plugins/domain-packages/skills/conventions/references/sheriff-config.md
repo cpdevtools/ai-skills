@@ -1,15 +1,24 @@
 # sheriff.config.ts for domain packages
 
-The config is generated from three small tables, so adding a domain or layer is one line.
+`@cpdevtools/angular-schematics` writes the config and keeps it up to date: `init` creates it, and
+the generators edit its three tables. Its README, which `cpdevtools-schematics:angular` carries, is
+the reference for the helpers. This page is what the file means and what Sheriff itself needs.
 
 ```ts
 import type { SheriffConfig } from '@softarc/sheriff-core';
+import {
+  domainModules,
+  domainRules,
+  featureSubModules,
+  layerRules,
+  rootRule,
+} from '@cpdevtools/angular-schematics/sheriff';
 
-/** Domain packages and the layers each has (packages/<domain>/<layer>/index.ts). */
+/** Each domain and the entry points it has (packages/<domain>/<entry>/index.ts). */
 const domains: Record<string, readonly string[]> = {
   players: ['provide', 'feature', 'ui', 'data', 'model'],
-  replays: ['provide', 'feature', 'ui', 'data', 'model', 'testing'],
-  shell: ['feature', 'ui', 'data', 'model'],
+  replays: ['feature', 'data', 'model', 'testing'],
+  shell: ['feature', 'ui', 'model'],
 };
 
 /** Smart components loaded on their own: packages/<domain>/feature/<name>/index.ts. */
@@ -17,70 +26,46 @@ const featureModules: Record<string, readonly string[]> = {
   players: ['players-page', 'player-page'],
 };
 
-/** Shared domains: any domain may use them. */
-const shared = ['shell'];
-
-/** The domains each domain may use besides itself, the shared ones and simple libraries. */
-const uses: Record<string, readonly string[]> = {
-  players: ['replays'],
-};
-
-const isSpec = (path: string) => path.endsWith('.spec.ts');
-const testingInSpecs = ({ to, fromFilePath }: { to: string; fromFilePath: string }) =>
-  to === 'type:testing' && isSpec(fromFilePath);
+/** Shared domains: any domain may depend on them; a shared domain depends on shared domains only. */
+const shared: string[] = ['shell'];
 
 export const config: SheriffConfig = {
   // Every bundle entry, workers included (sheriff verify misses new Worker(new URL(...))).
   entryPoints: {
     web: 'apps/web/src/main.ts',
-    'replay-worker': 'packages/import/data/replay.worker.ts',
+    'replay-worker': 'packages/replays/data/replay.worker.ts',
   },
   modules: {
-    ...Object.fromEntries(
-      Object.entries(domains).flatMap(([domain, layers]) => [
-        [`packages/${domain}`, [`domain:${domain}`, 'type:main']],
-        ...layers.map((layer) => [`packages/${domain}/${layer}`, [`domain:${domain}`, `type:${layer}`]]),
-      ]),
-    ),
-    ...Object.fromEntries(
-      Object.entries(featureModules).flatMap(([domain, names]) =>
-        names.map((name) => [`packages/${domain}/feature/${name}`, [`domain:${domain}`, 'type:feature']]),
-      ),
-    ),
-    'libs/analysers/src': ['type:lib'],
+    ...domainModules(domains, 'packages'),
+    ...featureSubModules(featureModules, 'packages'),
+    'libs/<lib>': ['type:lib'],
   },
   depRules: {
-    root: ({ toTags, fromFilePath }) => !toTags.includes('type:testing') || isSpec(fromFilePath),
-    ...Object.fromEntries(
-      Object.keys(domains).map((domain) => [
-        `domain:${domain}`,
-        ({ to }: { to: string }) => {
-          const target = to.replace('domain:', '');
-          return (
-            to === 'type:lib' ||
-            target === domain ||
-            (!shared.includes(domain) && shared.includes(target)) ||
-            (uses[domain] ?? []).includes(target)
-          );
-        },
-      ]),
-    ),
-    'type:main': [],
-    'type:provide': ['type:feature', 'type:ui', 'type:data', 'type:model', 'type:lib', testingInSpecs],
-    'type:feature': ['type:feature', 'type:ui', 'type:data', 'type:model', 'type:lib', testingInSpecs],
-    'type:ui': ['type:ui', 'type:model', 'type:lib', testingInSpecs],
-    'type:data': ['type:data', 'type:model', 'type:lib', testingInSpecs],
-    'type:model': ['type:model', 'type:lib', testingInSpecs],
-    'type:testing': ['type:testing', 'type:data', 'type:model', 'type:lib'],
-    'type:lib': ['type:lib'],
+    root: rootRule,
+    ...domainRules(domains, shared, 'packages'),
+    ...layerRules(),
+    noTag: ['noTag', 'root'],
   },
 };
 ```
 
+| Part | What it says |
+| --- | --- |
+| `domains` | Which layers each domain has. A domain is tagged `domain:<name>`, each layer `type:<layer>`, the package root `type:main` |
+| `featureModules` | The smart components that are modules of their own, so a lazy page does not pull in the rest of `feature` |
+| `shared` | The domains any domain may depend on, and which depend on shared domains only |
+| `domainRules(…, 'packages')` | The domain rule. It reads each domain's `package.json` under that folder: a domain may import itself, simple libraries and the domains it lists in `dependencies` or `peerDependencies`. A cycle fails the check, with the cycle named |
+| `layerRules()` | The layer table of the conventions, with `testing` allowed from `*.spec.ts` only |
+| `noTag` | While a workspace is being converted: files Sheriff has no tag for may import each other and the root |
+
+There is no `uses` table. A config from before angular-schematics 0.1.2-alpha.31 has one;
+`ng update @cpdevtools/angular-schematics` turns each pair in it into the `package.json` dependency
+it stands for and removes the table.
+
 ## TypeScript paths
 
 TypeScript treats workspace packages as external, so the root `tsconfig.json` maps each package
-for Sheriff and the editor:
+for Sheriff and the editor. The generators write these entries:
 
 ```json
 "paths": {
@@ -89,11 +74,18 @@ for Sheriff and the editor:
 }
 ```
 
-Map `@scope/<domain>/*` to `packages/<domain>/*`; Sheriff rejects `*/index.ts` targets. Tag a
-package-root `index.ts` `type:main`. A package with its own `rootDir` sets `"paths": {}`.
+Map `@scope/<domain>/*` to `packages/<domain>/*`; Sheriff rejects `*/index.ts` targets, and a
+mapped file that does not exist ("invalid path mapping detected"). Every app and package
+`tsconfig.json` extends the root one, so Sheriff finds its config through the `extends` chain. A
+package with its own `rootDir` sets `"paths": {}`.
 
-## Known limits (checked 2026-11-02)
+## Known limits (checked 2026-12-12)
 
-- Sheriff 0.20.0 crashes on TypeScript 7.0.2 and works on 6.0.3. Check before moving a Sheriff
-  workspace to TypeScript 7.
-- Sheriff's `sameTag` and `anyTag` help for packages not yet converted (`'domain:x': [sameTag, 'type:lib']`).
+- **Sheriff does not run on TypeScript 7.** Sheriff 0.20.1, the latest, declares
+  `typescript >=4.8 <7` as a peer, so a workspace on TypeScript 7 fails to install it. Forced in
+  beside TypeScript 7.0.2, `sheriff verify` stops with `Cannot read properties of undefined (reading
+  'NodeNext')`, as 0.20.0 did. It works on TypeScript 6.0.3. A Sheriff workspace stays on
+  TypeScript 6 until a Sheriff release says otherwise: check its peer range before moving.
+- `sheriff verify` does not follow `new Worker(new URL(...))`: a worker has to be in `entryPoints`.
+  `ng g worker` adds it.
+- For a package still being converted, `layerRules(extra)` takes tags every layer may also import.
